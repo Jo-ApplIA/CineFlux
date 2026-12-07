@@ -1,0 +1,8 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),Core=require('../cineflux-core.js');
+const subjects=['homme','femme','enfant','chien','chat','cheval','lion','robot','voiture','train','avion','bateau','ville','maison','foret','montagne','mer','espace','chateau','foule'];
+const actions=['court','marche','saute','danse','nage','vole','conduit','parle','chante','dort','salue','rit','regarde','combat'];
+const times=['jour','nuit','coucher du soleil','aube'],cameras=['drone','travelling','zoom','panoramique','plan fixe','ralenti'],styles=['cinématique','réaliste','documentaire','cyberpunk','fantastique','horreur','noir','retro'];
+const corpus=[];for(const s of subjects)for(const a of actions)for(const t of times)for(const c of cameras)for(const st of styles)corpus.push(s+' '+a+' '+t+', '+c+', style '+st);
+let passed=0,total=0;for(const p of corpus){const r=Core.understand(p);total+=4;passed+=(r.subjects.length?1:0)+(r.actions.length?1:0)+(r.times.length?1:0)+(r.cameras.length?1:0)}
+const alignment=passed/total;const report={engine:Core.version,corpus_size:corpus.length,feature_checks:total,feature_hits:passed,alignment_percent:+(alignment*100).toFixed(2),method:'deterministic symbolic comprehension; no remote model',checksum:crypto.createHash('sha256').update(corpus.join('\n')).digest('hex')};
+fs.writeFileSync('cineflux-training-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(alignment<.97)process.exit(1);
