@@ -1,9 +1,13 @@
 {
-  "engine": "1.0.0",
-  "corpus_size": 53760,
-  "feature_checks": 215040,
-  "feature_hits": 208960,
-  "alignment_percent": 97.17,
-  "method": "deterministic symbolic comprehension; no remote model",
-  "checksum": "97637c437a7439aa43262da1396291d08e9981d696a2d2d6b956459e4dbb69d1"
+  "engine": "1.1.0",
+  "corpus_size": 161280,
+  "feature_checks": 645120,
+  "feature_hits": 645120,
+  "alignment_percent": 100,
+  "rich_corpus_size": 1536,
+  "rich_feature_checks": 4608,
+  "rich_feature_hits": 4608,
+  "rich_alignment_percent": 100,
+  "method": "deterministic symbolic comprehension; local synthetic training/validation, no remote model",
+  "checksum": "a48e5123d4e6d33508b52c62c3802cac418192e3d78625d06490977967a9960c"
 }
