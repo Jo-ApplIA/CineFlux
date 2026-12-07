@@ -1,9 +1,30 @@
 # CineFlux
 
-Studio vidéo expérimental d’Appl’IA.
+Studio vidéo IA expérimental d’Appl’IA.
 
-## Bêta
+## Bêta actuelle
 
-La branche `beta/cineflux-v9` intègre le moteur Veo by Appl’IA V9 avec vocabulaire enrichi, compréhension sémantique locale et apprentissage dans le navigateur.
+La branche `beta/cineflux-v9` contient :
 
-Le dépôt reste volontairement simple pour faciliter les tests et les retours avant publication.
+- une interface CineFlux autonome dans `index.html`
+- le moteur Veo V9 enrichi : vocabulaire FR/EN, synonymes, émotions, actions, caméra, styles cinématographiques et relations spatiales
+- apprentissage local dans le navigateur via IndexedDB
+- pré-entraînement local renforcé et entraînement manuel étendu
+- endpoint de santé `/health`
+- runtime Node sans dépendance externe, compatible Railway
+
+## Lancer localement
+
+```bash
+npm start
+```
+
+Puis ouvre `http://localhost:3000`.
+
+## Déploiement
+
+Railway peut démarrer directement le projet avec `npm start`.
+
+## Statut
+
+Cette version reste en **bêta** sur sa branche dédiée. Elle n’est pas publiée sur `main` tant qu’elle n’a pas été validée.
