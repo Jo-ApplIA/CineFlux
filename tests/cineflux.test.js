@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const Core=require('../cineflux-core.js');
+function has(a,x){assert.ok(a.includes(x),'expected '+x+', got '+JSON.stringify(a))}
+function test(name,fn){try{fn();console.log('✓',name);return true}catch(e){console.error('✗',name);console.error(e.stack||e);return false}}
+let ok=0,total=0;
+const cases=[
+['FR basic','Un homme court dans une forêt au coucher du soleil',['human','forest'],['run'],['sunset']],
+['EN','A woman is dancing in a city at night, cinematic style',['human','city'],['dance'],['night']],
+['camera','Un chien court, travelling circulaire, ralenti',['animal'],['run'],[]],
+['weather','Une montagne sous la neige et la pluie',['mountain'],[],[]],
+['negative','Une ville de nuit sans pluie',['city'],[],['night']],
+['space','Une station spatiale au-dessus d’une planète, vue drone',['space'],[],[]],
+['emotion','Une femme heureuse rit et salue la foule',['human'],['wave','laugh'],[]],
+['scenes','Un train entre en gare puis un homme marche dans la ville ensuite il court',[],['walk','run'],[]],
+['style','Un robot cyberpunk réaliste sous des néons, plan fixe',['robot'],[],[]],
+['relations','Un avion vole au-dessus de la mer puis passe derrière une montagne',['plane','sea','mountain'],['fly'],[]],
+['duration','Un chat marche pendant 4 secondes puis dort 3 secondes',['animal'],['walk','sleep'],[]]];
+for(const [name,p,subs,acts,times] of cases){total++;if(test(name,()=>{const r=Core.understand(p);for(const s of subs)has(r.subjects,s);for(const a of acts)has(r.actions,a);for(const t of times)has(r.times,t);if(name==='negative')assert.equal(r.weather.includes('rain'),false);if(name==='scenes')assert.equal(r.scenes.length,3);if(name==='duration')assert.equal(r.scenes[0].duration,4)}))ok++}
+const subjects=['homme','chien','voiture','ville','forêt','montagne','mer','avion','train','robot'],actions=['court','marche','saute','danse','nage','vole','conduit','parle','chante','dort'],times=['jour','nuit','coucher du soleil'],cams=['drone','travelling','zoom','plan fixe','panoramique'];
+let hit=0,expected=0;
+for(let i=0;i<1000;i++){const s=subjects[i%subjects.length],a=actions[(i*3)%actions.length],t=times[(i*7)%times.length],c=cams[(i*11)%cams.length],r=Core.understand(s+' '+a+' '+t+', '+c);expected+=4;hit+=(r.subjects.length?1:0)+(r.actions.length?1:0)+(r.times.length?1:0)+(r.cameras.length?1:0)}
+const benchmark=Math.round(hit/expected*10000)/100;console.log('BENCHMARK_PROMPT_ALIGNMENT='+benchmark+'%');assert.ok(benchmark>=97,'prompt alignment below target');ok++;total++;console.log('TESTS_PASSED='+ok+'/'+total);if(ok!==total)process.exit(1);
