@@ -1,0 +1,16 @@
+name: CineFlux tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+      - run: npm run train
+      - run: npm start > /tmp/cineflux.log 2>&1 & echo $! > /tmp/cineflux.pid
+      - run: sleep 1 && curl -fsS http://127.0.0.1:3000/health

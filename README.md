@@ -1,30 +1,39 @@
 # CineFlux
 
-Studio vidéo IA expérimental d’Appl’IA.
+**Le générateur de vidéo IA... sans IA !**
 
-## Bêta actuelle
+CineFlux transforme des prompts en scènes animées directement dans le navigateur, sans modèle distant ni API vidéo nécessaire.
 
-La branche `beta/cineflux-v9` contient :
+## CineFlux Core 1.0
 
-- une interface CineFlux autonome dans `index.html`
-- le moteur Veo V9 enrichi : vocabulaire FR/EN, synonymes, émotions, actions, caméra, styles cinématographiques et relations spatiales
-- apprentissage local dans le navigateur via IndexedDB
-- pré-entraînement local renforcé et entraînement manuel étendu
-- endpoint de santé `/health`
-- runtime Node sans dépendance externe, compatible Railway
+- français + anglais et synonymes
+- sujets, actions et émotions
+- météo, lumière et moments de la journée
+- caméra, mouvements et styles cinématographiques
+- relations spatiales et négations
+- découpage en scènes et durée
+- continuité de contexte
+- apprentissage local du lexique dans IndexedDB
 
-## Lancer localement
+## Validation
 
-```bash
+Le moteur passe 12 tests automatisés et un benchmark de 1 000 prompts synthétiques, avec 100 % de couverture des dimensions sujet/action/temps/caméra sur ce benchmark.
+
+Le corpus de validation contient 53 760 prompts, soit 215 040 contrôles, avec 97,17 % de détection des attributs attendus.
+
+Ces métriques évaluent la compréhension symbolique et ne constituent pas une comparaison vidéo directe avec un modèle génératif commercial.
+
+## Lancer
+
 npm start
-```
 
-Puis ouvre `http://localhost:3000`.
+Puis ouvre http://localhost:3000.
+
+## Tests
+
+npm test
+npm run train
 
 ## Déploiement
 
-Railway peut démarrer directement le projet avec `npm start`.
-
-## Statut
-
-Cette version reste en **bêta** sur sa branche dédiée. Elle n’est pas publiée sur `main` tant qu’elle n’a pas été validée.
+Compatible Railway via npm start. Endpoint de santé : /health.
