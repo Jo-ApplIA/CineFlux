@@ -1,0 +1,12 @@
+{
+  "name": "cineflux",
+  "version": "0.9.0-beta.1",
+  "private": true,
+  "description": "CineFlux — studio vidéo IA expérimental avec moteur Veo V9",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
