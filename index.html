@@ -614,7 +614,8 @@ $('v').style.display='none';$('v').pause();$('a').style.display='none';cv.style.
 const bar=$('b');bar.style.display='flex';const steps=['Analyse du prompt…','Composition de la scène…','Génération des images…','Rendu & encodage…'];
 for(let i=0;i<steps.length;i++){$('st').textContent=steps[i];$('f').style.width=(i+1)*22+'%';await new Promise(r=>setTimeout(r,$('qualityMode').value==='fast'?35:80))}
 bar.style.display='none';
-let rec=null,chunks=[],recErr=null,recStream=null,recDone=null;
+const v=$('v'),a=$('a');
+let rec=null,chunks=[],recErr=null,recStream=null;
 const renderCfg=window.ULTRA_RENDER||{fps:24,bitrate:7000000};
 try{
   const canvas=document.getElementById('c');
@@ -632,15 +633,38 @@ try{
 const t0=performance.now();
 await new Promise(res=>{(function loop(){const t=(performance.now()-t0)/1000;fr(Math.min(t,dur));if(t>=dur)return res();requestAnimationFrame(loop)})()});
 const fin=()=>{busy=false;$('g').disabled=false;$('rating').style.display='flex';updateQuality()};
-if(rec){
-  recDone=new Promise(resolve=>{rec.onstop=resolve});
-  if(rec.state!=='inactive'){try{rec.requestData?.();}catch(e){}rec.stop()}
-  await recDone;
-  try{recStream?.getTracks?.().forEach(t=>t.stop())}catch(e){}
-  const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});
-  if(!blob.size||blob.size<1000)recErr=recErr||new Error('Aucune donnée vidéo n’a été produite');
-  if(!recErr){const u=URL.createObjectURL(blob);const v=$('v');v.src=u;cv.style.display='none';v.style.display='block';v.controls=true;v.loop=true;v.play().catch(()=>{});const a=$('a');a.href=u;a.download='cineflux-video.webm';a.textContent='⬇️ Télécharger la vidéo CineFlux';a.style.display='block';$('st').textContent='Vidéo terminée · '+Math.round(blob.size/1024)+' Ko';fin()}else{cv.style.display='block';v.style.display='none';$('st').textContent='Prévisualisation animée · '+recErr.message;fin()}
-}else{cv.style.display='block';v.style.display='none';$('st').textContent='Prévisualisation animée · ce navigateur ne permet pas l’encodage vidéo ici.';fin()}};
+try{
+  if(rec){
+    const recDone=new Promise(resolve=>{
+      let settled=false;
+      const settle=()=>{if(settled)return;settled=true;resolve()};
+      rec.addEventListener('stop',settle,{once:true});
+      setTimeout(settle,5000);
+    });
+    if(rec.state!=='inactive'){try{rec.stop()}catch(e){recErr=recErr||e}}else{recDone.then(()=>{})}
+    await recDone;
+    try{recStream?.getTracks?.().forEach(t=>t.stop())}catch(e){}
+    const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});
+    if(!blob.size||blob.size<1000)recErr=recErr||new Error('Aucune donnée vidéo n’a été produite');
+    if(!recErr){
+      const u=URL.createObjectURL(blob);
+      v.src=u;cv.style.display='none';v.style.display='block';v.controls=true;v.loop=true;v.play().catch(()=>{});
+      a.href=u;a.download='cineflux-video.webm';a.textContent='⬇️ Télécharger la vidéo CineFlux';a.style.display='block';
+      $('st').textContent='Vidéo terminée · '+Math.round(blob.size/1024)+' Ko';
+    }else{
+      cv.style.display='block';v.style.display='none';$('st').textContent='Prévisualisation animée · '+recErr.message;
+    }
+  }else{
+    cv.style.display='block';v.style.display='none';
+    $('st').textContent='Prévisualisation animée · '+(recErr?.message||'encodage vidéo indisponible dans ce navigateur');
+  }
+}catch(e){
+  recErr=e instanceof Error?e:new Error(String(e));
+  try{if(rec&&rec.state!=='inactive')rec.stop()}catch(_){}
+  try{recStream?.getTracks?.().forEach(t=>t.stop())}catch(_){}
+  cv.style.display='block';v.style.display='none';
+  $('st').textContent='Prévisualisation animée · '+recErr.message;
+}finally{fin()}
 draw(parse($('p').value),build(parse($('p').value),rng($('p').value)),2,6,'cine');
 </script>
 </body>
